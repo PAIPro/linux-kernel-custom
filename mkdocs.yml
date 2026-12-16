@@ -1,0 +1,30 @@
+site_name: linux-kernel-custom
+site_description: Kernel Linux custom compilé soi-même (GCC et Clang/LLVM, VM x86_64)
+repo_url: https://github.com/paipro/linux-kernel-custom
+docs_dir: docs
+
+theme:
+  name: material
+  language: fr
+
+nav:
+  - Accueil: index.md
+  - Étude:
+      - Compilateurs (état de l'art et sécurité): etude/compilateurs.md
+  - Référence du code: reference/index.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [scripts]
+        c: {}
+
+markdown_extensions:
+  - admonition
+  - fenced_code
+  - tables
+  - toc:
+      permalink: true

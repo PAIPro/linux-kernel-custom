@@ -1,0 +1,17 @@
+# Sources et artefacts du noyau
+/src/
+/build/
+*.tar.xz
+*.tar.sign
+*.o
+*.ko
+vmlinux
+bzImage
+
+# MkDocs
+/site/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
