@@ -1,0 +1,20 @@
+# Empreintes de confiance (40 hexadécimaux, sans espaces).
+# Format : <EMPREINTE40> <rôle> # <nom> — source 2 : <url>
+# Rôles : kernel, toolchain-gcc, toolchain-llvm, busybox, debian
+# Chaque empreinte est recoupée par une seconde source indépendante de celle qui a servi à l'importer.
+647F28654894E3BD457199BE38DBBDC86092693E kernel # Greg Kroah-Hartman — source 2 : https://www.kernel.org/doc/wot/gregkh.html (recoupée avec https://kernel.org/signature.html)
+ABAF11C65A2970B130ABE3C479BE3E4300411886 kernel # Linus Torvalds — source 2 : https://korg.docs.kernel.org/pgpkeys.html (recoupée avec https://kernel.org/doc/wot/torvalds.html et https://kernel.org/signature.html)
+C9E9416F76E610DBD09D040F47B70C55ACC9965B busybox # Denys Vlasenko — source 1 : https://lists.busybox.net/pipermail/busybox/2023-February/090157.html ; source 2 : À RECOUPER (aucune seconde source indépendante confirmée ; comparer avec https://busybox.net/~vda/vda_pubkey.gpg via gpg --show-keys)
+88AFCD206B1611957187F16B60AB47FFC9095227 toolchain-gcc # Arnd Bergmann (GCC crosstool kernel.org) — source 1 : https://www.kernel.org/pub/tools/crosstool/ (« signed with GPG key 0x60AB47FFC9095227 ») ; source 2 : https://kernel.org/doc/wot/arnd.html (empreinte complète). Deux sources du même domaine (kernel.org) : contrôle hôte conseillé hors kernel.org, gpg --keyserver hkps://keys.openpgp.org --recv-keys 88AFCD206B1611957187F16B60AB47FFC9095227, puis comparer empreinte et UID
+# À RECOUPER : rôle toolchain-llvm, toolchain LLVM kernel.org (https://mirrors.edge.kernel.org/pub/tools/llvm/, construite par Nathan Chancellor
+# d'après ses annonces LKML). Aucune empreinte publiée trouvée : la page LLVM ne nomme ni signataire ni clé.
+# Tant qu'aucune ligne toolchain-llvm n'existe, `make toolchains TOOLCHAIN=llvm` s'arrête avant tout téléchargement.
+# Procédure : gpg --list-packets llvm-<v>-x86_64.tar.sign (issuer fpr), puis recouper par deux sources.
+# À RECOUPER : rôle debian, image nocloud de https://cloud.debian.org/images/cloud/trixie/latest/. AUCUNE empreinte n'est figée :
+# Debian ne publie pas de SHA512SUMS.sign pour les images cloud courantes (seules les anciennes images OpenStack en ont une).
+# Sources : texte d'en-tête du miroir cloud (https://ftp.gwdg.de/pub/debian/debian-cloud-image/cloud/HEADER.html : vérification par TLS + DNSSEC)
+# et fil https://forums.debian.net/viewtopic.php?p=808510 (« Missing signature for cloud image checksum file »).
+# Les clés « Debian CD signing key » de https://www.debian.org/CD/verify (dont 1046 0DAD 7616 5AD8 1FBC 0CE9 9880 21A9 64E6 EA7D et
+# DF9B 9C49 EAA9 2984 3258 9D76 DA87 E80D 6294 BE9B) signent les ISO, pas les images cloud : ne PAS les ajouter sous ce rôle.
+# Tant qu'aucune ligne `debian` n'existe, scripts/debian-image.sh n'accepte une signature de personne : il exige DEBIAN_SHA512 ou DEBIAN_TRUST_TLS=1.
+# Si Debian publie un jour une signature : <empreinte40> debian # <nom> — source 2 : <url>, recoupée par deux sources comme les autres rôles.
