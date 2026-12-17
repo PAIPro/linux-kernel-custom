@@ -38,7 +38,7 @@ toolchains/llvm-23.1.8/bin/clang
 make toolchains TOOLCHAIN=gcc
 ```
 
-`TOOLCHAIN=gcc` n'installe que GCC. Sans `TOOLCHAIN`, `make toolchains` installe GCC puis **échoue sur LLVM** tant que son empreinte n'est pas inscrite (voir l'avertissement plus bas) : les variantes `clang-korg-*` des jalons 4 à 8 en dépendent. Sortie attendue pour GCC :
+`TOOLCHAIN=gcc` n'installe que GCC. Sans `TOOLCHAIN`, `make toolchains` installe aussi LLVM, dont les variantes `clang-korg-*` des jalons 4 à 8 dépendent. Sortie attendue pour GCC :
 
 ```text
 [paipro] + xz -dc …/downloads/x86_64-gcc-16.2.0-nolibc-x86_64-linux.tar.xz | gpg --verify ….tar.sign -
@@ -46,18 +46,27 @@ make toolchains TOOLCHAIN=gcc
 [paipro] gcc 16.2.0 installée : …/toolchains/gcc-16.2.0/bin/x86_64-linux-gcc
 ```
 
-<!-- SORTIE HÔTE : `make toolchains TOOLCHAIN=gcc` (signature valide, empreinte, chemin installé) -->
+Sortie relevée sur l'hôte (extrait) :
 
-!!! warning "LLVM : empreinte à recouper"
-    L'empreinte de la clé qui signe les archives LLVM n'est pas encore inscrite dans `keys/fingerprints.txt` (aucune source publique ne la donne explicitement). Tant qu'aucune ligne `toolchain-llvm` n'existe, `make toolchains TOOLCHAIN=llvm` s'arrête avant tout téléchargement. Pour l'ajouter : lire l'émetteur de la signature, puis recouper l'empreinte par deux sources indépendantes.
+```text
+[paipro] ~/Documents/git/linux-kernel-custom/toolchains/.stage-gcc.btM5Zf/x86_64-gcc-16.2.0-nolibc-x86_64-linux.tar.xz : signature valide (88AFCD206B1611957187F16B60AB47FFC9095227, rôle toolchain-gcc)
+[paipro] gcc 16.2.0 installée : ~/Documents/git/linux-kernel-custom/toolchains/gcc-16.2.0/bin/x86_64-linux-gcc
+```
 
-    ```bash
-    curl -fsSLO https://mirrors.edge.kernel.org/pub/tools/llvm/files/llvm-23.1.8-x86_64.tar.sign
-    gpg --list-packets llvm-23.1.8-x86_64.tar.sign | grep -i 'issuer fpr'
-    GNUPGHOME=.gnupg gpg --auto-key-locate clear,wkd --locate-keys nathan@kernel.org
-    ```
+Les archives LLVM sont signées par la sous-clé `7BE325C731319CCD01D8CA921D6B269171C01A96` de Nathan Chancellor, dont la clé primaire figure dans `keys/fingerprints.txt`. Pour la contrôler vous-même :
 
-<!-- SORTIE HÔTE : `gpg --list-packets` de la signature LLVM (issuer fpr) et `--locate-keys nathan@kernel.org` -->
+```bash
+curl -fsSLO https://mirrors.edge.kernel.org/pub/tools/llvm/files/llvm-23.1.8-x86_64.tar.sign
+gpg --list-packets llvm-23.1.8-x86_64.tar.sign | grep -i 'issuer fpr'
+GNUPGHOME=.gnupg gpg --list-keys --with-subkey-fingerprint nathan@kernel.org
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] ~/Documents/git/linux-kernel-custom/toolchains/.stage-llvm.FTP9eK/llvm-23.1.8-x86_64.tar.xz : signature valide (2437CB76E544CB6AB3D9DFD399739260CB6CB716, rôle toolchain-llvm)
+[paipro] llvm 23.1.8 installée : ~/Documents/git/linux-kernel-custom/toolchains/llvm-23.1.8/bin/clang
+```
 
 ## 2. Les plugins GCC avec le GCC kernel.org
 
@@ -76,7 +85,12 @@ Si la commande affiche le mot `plugin` seul, ou si l'en-tête manque, `fragments
 
 La référence GCC kernel.org reste alors **sans plugins**, comme le prévoit la spécification.
 
-<!-- SORTIE HÔTE : `-print-file-name=plugin` du GCC kernel.org et présence de include/plugin-version.h -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+plugin
+[paipro] gcc kernel.org sans plugins : fragment hardening-gcc omis (la référence GCC kernel.org reste sans plugins)
+```
 
 ## 3. Build de référence et test de démarrage
 
@@ -92,7 +106,22 @@ PAIPRO-BOOT-OK 7.3.9-paipro-gcc
 [paipro] boot OK (accel=kvm)
 ```
 
-<!-- SORTIE HÔTE : fin de `make build VARIANT=gcc-korg-hardened` (commande make avec CROSS_COMPILE, durée) et `make boot-test` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_KSTACK_ERASE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI_PERMISSIVE demandée par un fragment mais absente du .config final
+PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+[paipro] boot OK (accel=kvm)
+```
+
+Sans plugins, `KSTACK_ERASE` n'est pas appliqué. Le rapport donne `OK=181 FAIL=69`, contre `OK=185 FAIL=65` avec le GCC de l'hôte.
 
 Le compilateur réellement utilisé est inscrit dans le noyau :
 
@@ -102,7 +131,11 @@ grep LINUX_COMPILER build/gcc-korg-hardened/include/generated/compile.h
 
 La ligne doit citer `x86_64-linux-gcc (GCC) 16.2.0`, la version notée dans `TOOLCHAINS`, et non le GCC de Manjaro.
 
-<!-- SORTIE HÔTE : `grep LINUX_COMPILER build/gcc-korg-hardened/include/generated/compile.h` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+#define LINUX_COMPILER		"x86_64-linux-gcc (GCC) 16.2.0, GNU ld (GNU Binutils) 2.47.20260726"
+```
 
 ## Bilan
 

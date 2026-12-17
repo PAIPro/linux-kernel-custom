@@ -47,7 +47,7 @@ Les archives BusyBox sont vérifiées par `verify_detached` : signature détach�
 | Propriétaire | Empreinte | Recoupement |
 |---|---|---|
 | `toolchain-gcc` : Arnd Bergmann (GCC crosstool) | `88AF CD20 6B16 1195 7187 F16B 60AB 47FF C909 5227` | [kernel.org/pub/tools/crosstool](https://www.kernel.org/pub/tools/crosstool/) (identifiant long `0x60AB47FFC9095227`), [kernel.org/doc/wot/arnd](https://kernel.org/doc/wot/arnd.html) (empreinte complète) ; deux sources du même domaine, contrôle hôte conseillé sur [keys.openpgp.org](https://keys.openpgp.org/) |
-| `toolchain-llvm` : signataire des archives LLVM | **à recouper** | aucune source publique trouvée ; procédure dans le [tutoriel du jalon 3](../tutoriels/03-toolchains-reference.md) |
+| `toolchain-llvm` : Nathan Chancellor (LLVM kernel.org) | `2437 CB76 E544 CB6A B3D9 DFD3 9973 9260 CB6C B716` | WKD et pgpkeys.git de kernel.org ; [keys.openpgp.org](https://keys.openpgp.org/) et keyserver.ubuntu.com, hors kernel.org |
 
 Un rôle par toolchain : la clé du GCC n'autorise pas une archive LLVM, ni l'inverse. Les archives sont vérifiées par `verify_detached … toolchain-<nom> xz` : la signature `.tar.sign` porte sur le tar **décompressé** (`xz -dc archive | gpg --verify archive.tar.sign -`). Les clés `toolchain-*` absentes du trousseau dédié sont importées depuis [pgpkeys.git](https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git) (`keys/<identifiant long>.asc`) ; seule l'empreinte figée fait foi.
 
