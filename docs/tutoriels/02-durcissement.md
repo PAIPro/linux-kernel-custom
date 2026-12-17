@@ -27,7 +27,12 @@ gcc -print-file-name=plugin
 
 La commande doit afficher un **chemin** (par exemple `/usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/plugin`), pas le mot `plugin` seul. Sinon Kconfig ne propose pas `CONFIG_GCC_PLUGINS` et `make config` avertit que les options du fragment ne sont pas appliquées.
 
-<!-- SORTIE HÔTE : `gcc -print-file-name=plugin` et `ls <chemin>/include/plugin-version.h` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/plugin
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/plugin/include/plugin-version.h
+```
 
 ## 1. Rapport avant
 
@@ -41,7 +46,11 @@ make report VARIANT=gcc-host-base
 OK=<n> FAIL=<m>
 ```
 
-<!-- SORTIE HÔTE : `make report VARIANT=gcc-host-base` (bilan OK/FAIL) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+OK=151 FAIL=99
+```
 
 ## 2. Build durci et test de démarrage
 
@@ -56,7 +65,21 @@ PAIPRO-BOOT-OK 7.3.9-paipro-gcc
 [paipro] boot OK (accel=kvm)
 ```
 
-<!-- SORTIE HÔTE : fin de `make build VARIANT=gcc-host-hardened` (plugins compilés, durée) et `make boot-test` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI_PERMISSIVE demandée par un fragment mais absente du .config final
+[paipro] config prête : ~/Documents/git/linux-kernel-custom/build/gcc-host-hardened/.config (7 option(s) non appliquée(s))
+[paipro] artefacts : ~/Documents/git/linux-kernel-custom/build/gcc-host-hardened/arch/x86/boot/bzImage et ~/Documents/git/linux-kernel-custom/build/gcc-host-hardened/vmlinux
+PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+[paipro] boot OK (accel=kvm)
+```
 
 Vérifier que les options sont bien dans la configuration finale :
 
@@ -64,7 +87,19 @@ Vérifier que les options sont bien dans la configuration finale :
 grep -E 'CONFIG_GCC_PLUGIN_LATENT_ENTROPY|CONFIG_GCC_PLUGIN_STACKLEAK|CONFIG_KSTACK_ERASE|CONFIG_RANDSTRUCT' build/gcc-host-hardened/.config
 ```
 
-<!-- SORTIE HÔTE : grep des options dans build/gcc-host-hardened/.config -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+CONFIG_GCC_PLUGIN_LATENT_ENTROPY=y
+CONFIG_KSTACK_ERASE=y
+CONFIG_GCC_PLUGIN_STACKLEAK=y
+CONFIG_KSTACK_ERASE_TRACK_MIN_SIZE=100
+# CONFIG_KSTACK_ERASE_METRICS is not set
+# CONFIG_KSTACK_ERASE_RUNTIME_DISABLE is not set
+CONFIG_RANDSTRUCT_NONE=y
+# CONFIG_RANDSTRUCT_FULL is not set
+# CONFIG_RANDSTRUCT_PERFORMANCE is not set
+```
 
 ## 3. Rapport après
 
@@ -74,7 +109,11 @@ make report VARIANT=gcc-host-hardened
 
 Le nombre de FAIL doit baisser par rapport à l'étape 1.
 
-<!-- SORTIE HÔTE : `make report VARIANT=gcc-host-hardened` (bilan OK/FAIL) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+OK=185 FAIL=65
+```
 
 ## 4. Écart avant / après
 
@@ -82,12 +121,14 @@ Le nombre de FAIL doit baisser par rapport à l'étape 1.
 diff docs/rapports/gcc-host-base.txt docs/rapports/gcc-host-hardened.txt
 ```
 
-<!-- SORTIE HÔTE : tableau des contrôles passés de FAIL à OK, et des FAIL restants notables (ceux-ci relèvent du profil kspp) -->
+34 contrôles passent de FAIL à OK, aucun nouveau FAIL. Parmi eux : `CONFIG_FORTIFY_SOURCE`, `CONFIG_HARDENED_USERCOPY`, `CONFIG_INIT_ON_ALLOC_DEFAULT_ON`, `CONFIG_INIT_ON_FREE_DEFAULT_ON`, `CONFIG_SLAB_FREELIST_HARDENED`, `CONFIG_KSTACK_ERASE`, `CONFIG_UBSAN_BOUNDS`, `CONFIG_X86_USER_SHADOW_STACK`.
+
+FAIL restants notables : `CONFIG_CFI_CLANG`, `CONFIG_IO_URING`, `CONFIG_KEXEC`, `CONFIG_HIBERNATION`, `CONFIG_DEVMEM`, `CONFIG_SECURITY_LOCKDOWN_LSM`.
 
 | Rapport | OK | FAIL |
 |---|---|---|
-| `gcc-host-base` | <!-- n --> | <!-- m --> |
-| `gcc-host-hardened` | <!-- n --> | <!-- m --> |
+| `gcc-host-base` | 151 | 99 |
+| `gcc-host-hardened` | 185 | 65 |
 
 ## Le compromis de latent_entropy en graine fixe
 
