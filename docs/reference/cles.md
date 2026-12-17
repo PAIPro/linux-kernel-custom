@@ -38,7 +38,7 @@ Toujours comparer l'empreinte complète (40 caractères). Interroger un serveur 
 
 | Propriétaire | Empreinte | Recoupement |
 |---|---|---|
-| Denys Vlasenko | `C9E9 416F 76E6 10DB D09D 040F 47B7 0C55 ACC9 965B` | [liste busybox, fév. 2023](https://lists.busybox.net/pipermail/busybox/2023-February/090157.html) ; **seconde source indépendante à recouper** : ligne active marquée `À RECOUPER`, avertissement à chaque `make busybox` jusqu'à confirmation par l'utilisateur (voir ci-dessus) |
+| Denys Vlasenko | `C9E9 416F 76E6 10DB D09D 040F 47B7 0C55 ACC9 965B` | [liste busybox, fév. 2023](https://lists.busybox.net/pipermail/busybox/2023-February/090157.html), [PKGBUILD Arch Linux](https://gitlab.archlinux.org/archlinux/packaging/packages/busybox/-/blob/main/PKGBUILD) |
 
 Les archives BusyBox sont vérifiées par `verify_detached` : signature détachée `.tar.bz2.sig` valide **et** empreinte de rôle `busybox`. Sinon l'archive est supprimée.
 

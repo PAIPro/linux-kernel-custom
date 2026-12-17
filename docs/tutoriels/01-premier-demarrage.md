@@ -14,7 +14,22 @@ make doctor
 
 `make doctor` doit finir par `tous les outils requis sont présents`. Pour de bonnes performances, voir aussi [Activer KVM](../guides/activer-kvm.md).
 
-<!-- SORTIE HÔTE : `make doctor` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[ok] llvm-nm
+[ok] llvm-objcopy
+[ok] gdb
+[ok] python3
+[optionnel : repro] diffoscope manquant (paquet Manjaro : diffoscope) — analyse d'un écart de make verify-repro
+[ok] pahole
+[optionnel : dev] bats manquant (paquet Manjaro : bash-bats) — make test et make docs
+[optionnel : dev] shellcheck manquant (paquet Manjaro : shellcheck) — make test et make docs
+[ok] mkdocs
+[ok] en-têtes libelf (gelf.h)
+[ok] en-têtes OpenSSL (openssl/opensslv.h)
+[paipro] tous les outils requis sont présents
+```
 
 ## 0. Confirmer les empreintes de confiance
 
@@ -70,7 +85,11 @@ make fetch
 
 Clone (ou met à jour) le dépôt complet `stable.git` dans `~/Documents/git/linux-stable` (surchargeable par `KSRC=`), puis place le clone **sur le tag figé**, en HEAD détaché : `git -C $KSRC checkout --detach v7.3.9` (le tag est dans `KERNEL_VERSION`). Un clone neuf suit sinon la branche principale, c'est-à-dire un autre code que celui dont on vérifie la signature.
 
-<!-- SORTIE HÔTE : fin de `make fetch` (clone ou fetch, « HEAD détaché sur v7.3.9 ») -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] sources à jour dans ~/Documents/git/linux-stable, HEAD détaché sur v7.3.9
+```
 
 ## 2. Vérifier la signature du tag
 
@@ -80,7 +99,11 @@ make verify
 
 Un trousseau GnuPG dédié au projet reçoit les clés dont les empreintes sont figées dans `keys/fingerprints.txt`, puis `git verify-tag` contrôle le tag. Un échec arrête tout : `make build` refuse de compiler sans cette vérification.
 
-<!-- SORTIE HÔTE : `make verify` (signature valide, empreinte attendue) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] v7.3.9 : signature valide (647F28654894E3BD457199BE38DBBDC86092693E)
+```
 
 ## 3. Compiler le noyau
 
@@ -90,7 +113,12 @@ make build VARIANT=gcc-host-base
 
 Le script vérifie à nouveau la signature du tag, puis contrôle que l'arbre compilé **est** ce tag : `HEAD` de `KSRC` doit être le commit de `v7.3.9` et `git status --porcelain` doit être vide. Sinon il refuse et donne la commande de correction (`git -C $KSRC checkout --detach v7.3.9`). Il régénère ensuite toujours le `.config` depuis `x86_64_defconfig` et les fragments du profil `base` (`kvm_guest.config` + `configs/common.config`), puis compile hors arbre dans `build/gcc-host-base/`. La version est suffixée `-paipro-gcc`.
 
-<!-- SORTIE HÔTE : fin du build, chemin de arch/x86/boot/bzImage, durée -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+[paipro] artefacts : ~/Documents/git/linux-kernel-custom/build/gcc-host-base/arch/x86/boot/bzImage et ~/Documents/git/linux-kernel-custom/build/gcc-host-base/vmlinux
+```
 
 ## 4. BusyBox statique
 
@@ -100,7 +128,13 @@ make busybox
 
 Télécharge l'archive BusyBox figée, **vérifie sa signature avant toute extraction** (archive supprimée sinon), puis compile un binaire statique : `build/busybox/busybox`.
 
-<!-- SORTIE HÔTE : `make busybox` (signature valide, `file build/busybox/busybox` : statically linked) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] ~/Documents/git/linux-kernel-custom/downloads/busybox-1.38.0.tar.bz2 : signature valide (C9E9416F76E610DBD09D040F47B70C55ACC9965B, rôle busybox)
+[paipro] BusyBox 1.38.0 : ~/Documents/git/linux-kernel-custom/build/busybox/busybox
+build/busybox/busybox: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=3ce2a2a6f9048d063758f4e8a93cdada9d18e9b1, for GNU/Linux 4.4.0, stripped
+```
 
 ## 5. L'initramfs
 
@@ -110,7 +144,12 @@ make initramfs
 
 Assemble une arborescence minimale, installe BusyBox, un lien par applet et `initramfs/init`, puis produit `build/initramfs.cpio.gz`. L'archive est reproductible **pour un binaire BusyBox donné** : deux exécutions de `make initramfs` sur le même `build/busybox/busybox` donnent le même fichier. Le binaire BusyBox lui-même peut différer d'une compilation à l'autre (date de build dans la bannière) ; c'est à vérifier sur l'hôte. Le `/init` monte `/proc`, `/sys` et `/dev`, affiche `PAIPRO-BOOT-OK <version>` sur la console, puis éteint la VM (ou ouvre un shell si `paipro.interactive=1` est sur la ligne de commande).
 
-<!-- SORTIE HÔTE : `make initramfs` (taille de l'archive, sha256sum) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] initramfs : ~/Documents/git/linux-kernel-custom/build/initramfs.cpio.gz (1330030 octets)
+bd3ec15c7395194d96e29a9aa8e05f47a3f160ab89041a72b1947a15c0c00e8b  build/initramfs.cpio.gz
+```
 
 ## 6. Démarrer et tester
 
@@ -127,7 +166,17 @@ PAIPRO-BOOT-OK 7.3.9-paipro-gcc
 [paipro] boot OK (accel=kvm)
 ```
 
-<!-- SORTIE HÔTE : `make boot-test` complet (accélérateur choisi, durée de boot) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] accélérateur : kvm ; délai : 60s ; marqueur attendu : PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+[paipro] boot OK (accel=kvm)
+```
+
+Journal complet : [01-boot-test.log](captures/01-boot-test.log).
+
+![Console à la fin du démarrage](captures/01-boot.png)
 
 Pour entrer dans la VM :
 
@@ -137,7 +186,31 @@ make run VARIANT=gcc-host-base MODE=--interactive
 
 Un shell BusyBox s'ouvre sur la console série ; `poweroff -f` éteint la VM, `Ctrl-a x` tue QEMU.
 
-<!-- SORTIE HÔTE : session interactive (`uname -r`, `cat /proc/cmdline`) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+~ # [    2.230476] clocksource: Watchdog remote CPU 1 read timed out
+uname -a
+Linux (none) 7.3.9-paipro-gcc #1 SMP PREEMPT_DYN[    5.590378] uname (68) used greatest stack depth: 13848 bytes left
+AMIC 2026-12-14T11:18:42+01:00 x86_64 GNU/Linux
+~ # cat /proc/cmdline
+console=ttyS0 panic=-1 paipro.interactive=1
+~ # head -3 /proc/meminfo
+MemTotal:         992356 kB
+MemFree:          972024 kB
+MemAvailable:     962748 kB
+~ # ls /
+bin      init     proc     sbin     usr
+dev      linuxrc  root     sys
+~ # poweroff -f
+```
+
+Journal complet : [01-session.log](captures/01-session.log).
+
+![Commandes dans la VM](captures/01-shell.png)
+
+Les captures viennent d'un démarrage sur console graphique (`-vga std`, `console=tty0`).
 
 ## Bilan
 
