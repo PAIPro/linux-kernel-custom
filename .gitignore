@@ -15,3 +15,8 @@ bzImage
 __pycache__/
 *.pyc
 .venv/
+
+# Toolchains kernel.org et archives téléchargées
+/toolchains/
+/downloads/
+.gnupg/

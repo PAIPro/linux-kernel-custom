@@ -1,12 +1,8 @@
-# Référence du code
+# Référence
 
-Générée par mkdocstrings :
+Description exacte et sèche de ce que fait le code.
 
-- handler **python** pour les scripts de `scripts/` ;
-- handler **c** pour le code C (patchs, modules).
-
-Les entrées seront ajoutées ici au fur et à mesure, par exemple :
-
-```markdown
-::: monmodule
-```
+- [Scripts](scripts.md) : documentation extraite des commentaires `##` (format Shellman) par mkdocstrings-shell.
+- [Clés de confiance](cles.md) : empreintes figées, format et règle de vérification.
+- [Fragments de configuration](fragments.md) : profils et options de `configs/`.
+- [Rapports de durcissement](../rapports/index.md) : rapports kernel-hardening-checker par variante.

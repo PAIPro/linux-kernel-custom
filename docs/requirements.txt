@@ -1,4 +1,6 @@
-mkdocs>=1.6
-mkdocs-material>=9.5
-mkdocstrings[python]>=0.26
-mkdocstrings-c>=0.1.1
+# Bornes hautes : MkDocs 2 retire le système de plugins dont dépend mkdocstrings-shell ;
+# les majeures suivantes de Material et mkdocstrings sont à valider avant d'élargir.
+mkdocs>=1.6,<2
+mkdocs-material>=9.5,<10
+mkdocstrings>=1.0,<2
+mkdocstrings-shell>=1.0.5,<2

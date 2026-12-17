@@ -1,0 +1,9 @@
+# Empreintes de confiance (40 hexadécimaux, sans espaces).
+# Format : <EMPREINTE40> <rôle> # <nom> — source 2 : <url>
+# Rôles : kernel, toolchain-gcc, toolchain-llvm, busybox, debian
+# Chaque empreinte est recoupée par une seconde source indépendante de celle qui a servi à l'importer.
+647F28654894E3BD457199BE38DBBDC86092693E kernel # Greg Kroah-Hartman — source 2 : https://www.kernel.org/doc/wot/gregkh.html (recoupée avec https://kernel.org/signature.html)
+ABAF11C65A2970B130ABE3C479BE3E4300411886 kernel # Linus Torvalds — source 2 : https://korg.docs.kernel.org/pgpkeys.html (recoupée avec https://kernel.org/doc/wot/torvalds.html et https://kernel.org/signature.html)
+C9E9416F76E610DBD09D040F47B70C55ACC9965B busybox # Denys Vlasenko — source 1 : https://lists.busybox.net/pipermail/busybox/2023-February/090157.html ; source 2 : https://gitlab.archlinux.org/archlinux/packaging/packages/busybox/-/blob/main/PKGBUILD (validpgpkeys ; concorde avec busybox.net/~vda/vda_pubkey.gpg)
+88AFCD206B1611957187F16B60AB47FFC9095227 toolchain-gcc # Arnd Bergmann (GCC crosstool kernel.org) — source 1 : https://www.kernel.org/pub/tools/crosstool/ (« signed with GPG key 0x60AB47FFC9095227 ») ; source 2 : https://kernel.org/doc/wot/arnd.html (empreinte complète). Deux sources du même domaine (kernel.org) : contrôle hôte conseillé hors kernel.org, gpg --keyserver hkps://keys.openpgp.org --recv-keys 88AFCD206B1611957187F16B60AB47FFC9095227, puis comparer empreinte et UID
+2437CB76E544CB6AB3D9DFD399739260CB6CB716 toolchain-llvm # Nathan Chancellor (LLVM kernel.org) — source 1 : WKD kernel.org et pgpkeys.git (keys/99739260CB6CB716.asc) ; source 2 : https://keys.openpgp.org/vks/v1/by-fingerprint/2437CB76E544CB6AB3D9DFD399739260CB6CB716 et keyserver.ubuntu.com

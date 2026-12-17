@@ -9,18 +9,38 @@ theme:
 
 nav:
   - Accueil: index.md
-  - Étude:
-      - Compilateurs (état de l'art et sécurité): etude/compilateurs.md
-  - Référence du code: reference/index.md
+  - Tutoriels:
+      - tutoriels/index.md
+      - "Jalon 1 : premier démarrage": tutoriels/01-premier-demarrage.md
+      - "Jalon 2 : durcissement GCC": tutoriels/02-durcissement.md
+      - "Jalon 3 : toolchains kernel.org": tutoriels/03-toolchains-reference.md
+      - "Jalon 4 : variante Clang": tutoriels/04-clang.md
+      - "Jalon 5 : reproductibilité": tutoriels/05-reproductibilite.md
+      - "Jalon 6 : profil KSPP": tutoriels/06-kspp.md
+      - "Jalon 7 : debug avec GDB": tutoriels/07-debug-gdb.md
+      - "Jalon 8 : Debian nocloud": tutoriels/08-debian.md
+  - Guides pratiques:
+      - guides/index.md
+      - Installer les pré-requis: guides/prerequis.md
+      - Activer KVM: guides/activer-kvm.md
+  - Référence:
+      - reference/index.md
+      - Scripts: reference/scripts.md
+      - Clés de confiance: reference/cles.md
+      - Fragments de configuration: reference/fragments.md
+      - Rapports de durcissement: rapports/index.md
+  - Explications:
+      - explications/index.md
+      - Compilateurs (état de l'art et sécurité): explications/compilateurs.md
+
+# Les documents de travail (spec, plan) restent dans le dépôt mais hors du site.
+exclude_docs: |
+  superpowers/
 
 plugins:
   - search
   - mkdocstrings:
-      default_handler: python
-      handlers:
-        python:
-          paths: [scripts]
-        c: {}
+      default_handler: shell
 
 markdown_extensions:
   - admonition

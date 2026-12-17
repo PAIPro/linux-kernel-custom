@@ -1,0 +1,11 @@
+# Versions figées des outils externes, une par ligne : <nom>=<valeur>.
+# kernel-hardening-checker : commit du tag de release v0.6.17.1 (tag léger,
+# 2025-11-02), https://github.com/a13xp0p0v/kernel-hardening-checker
+khc=afc376f2a935994793343cfeb05953583cc30191
+# Toolchains kernel.org (jalon 3) : dernières versions stables publiées au 2026-12-16.
+# llvm : https://mirrors.edge.kernel.org/pub/tools/llvm/ (files/llvm-23.1.8-x86_64.tar.xz, 16-Dec-2026)
+# gcc  : https://mirrors.edge.kernel.org/pub/tools/crosstool/ (files/bin/x86_64/16.2.0/
+#        x86_64-gcc-16.2.0-nolibc-x86_64-linux.tar.xz, 08-Aug-2026)
+# Chaque archive est vérifiée par sa signature .tar.sign (portant sur le tar décompressé).
+llvm=23.1.8
+gcc=16.2.0
