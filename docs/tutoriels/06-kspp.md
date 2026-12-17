@@ -112,9 +112,37 @@ make config VARIANT=clang-korg-kspp
 
 Les avertissements attendus sont ceux du tableau ci-dessus. Tout autre avertissement venant de `kspp.config` signale une option à retirer ou à corriger.
 
-<!-- SORTIE HÔTE : `make config VARIANT=gcc-korg-kspp` (avertissements config_unapplied et ligne « config prête ») -->
+Sortie relevée sur l'hôte (extrait) :
 
-<!-- SORTIE HÔTE : `make config VARIANT=clang-korg-kspp` -->
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_KSTACK_ERASE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_DEVMEM demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_IO_STRICT_DEVMEM demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_CFI_PERMISSIVE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_COMPAT_VDSO demandée par un fragment mais absente du .config final
+[paipro] config prête : ~/Documents/git/linux-kernel-custom/build/gcc-korg-kspp/.config (11 option(s) non appliquée(s))
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_DIV_ZERO demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_DEVMEM demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_IO_STRICT_DEVMEM demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_COMPAT_VDSO demandée par un fragment mais absente du .config final
+[paipro] config prête : ~/Documents/git/linux-kernel-custom/build/clang-korg-kspp/.config (9 option(s) non appliquée(s))
+```
 
 ## 2. Démarrer les deux variantes
 
@@ -125,9 +153,19 @@ make boot-test VARIANT=clang-korg-kspp
 
 Sortie attendue : `PAIPRO-BOOT-OK 7.3.9-paipro-gcc` puis `PAIPRO-BOOT-OK 7.3.9-paipro-clang`.
 
-<!-- SORTIE HÔTE : `make boot-test VARIANT=gcc-korg-kspp` (ligne PAIPRO-BOOT-OK) -->
+Sortie relevée sur l'hôte (extrait) :
 
-<!-- SORTIE HÔTE : `make boot-test VARIANT=clang-korg-kspp` (ligne PAIPRO-BOOT-OK) -->
+```text
+PAIPRO-BOOT-OK 7.3.9-paipro-gcc
+[paipro] boot OK (accel=kvm)
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+PAIPRO-BOOT-OK 7.3.9-paipro-clang
+[paipro] boot OK (accel=kvm)
+```
 
 ## 3. Rapports et écart final
 
@@ -138,14 +176,23 @@ diff docs/rapports/gcc-korg-hardened.txt docs/rapports/gcc-korg-kspp.txt
 diff docs/rapports/clang-korg-hardened.txt docs/rapports/clang-korg-kspp.txt
 ```
 
-<!-- SORTIE HÔTE : bilans OK/FAIL des deux `make report` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+gcc-korg-kspp   : OK=213 FAIL=37
+clang-korg-kspp : OK=216 FAIL=34
+gcc-host-kspp   : OK=217 FAIL=33
+```
+
+!!! note "Marqueur coupé par un message du noyau"
+    Au premier essai, `boot-test` échouait par intermittence avec ce profil : un message du noyau s'insérait au milieu de la ligne `PAIPRO-BOOT-OK` sur la console série. `/init` réduit désormais le niveau de la console avant d'écrire le marqueur. Après correction : 20 démarrages réussis sur 20 pour chacune des trois variantes `kspp`.
 
 | Rapport | OK | FAIL |
 |---|---|---|
-| `gcc-korg-hardened` | <!-- SORTIE HÔTE --> | <!-- SORTIE HÔTE --> |
-| `gcc-korg-kspp` | <!-- SORTIE HÔTE --> | <!-- SORTIE HÔTE --> |
-| `clang-korg-hardened` | <!-- SORTIE HÔTE --> | <!-- SORTIE HÔTE --> |
-| `clang-korg-kspp` | <!-- SORTIE HÔTE --> | <!-- SORTIE HÔTE --> |
+| `gcc-korg-hardened` | 181 | 69 |
+| `gcc-korg-kspp` | 213 | 37 |
+| `clang-korg-hardened` | 184 | 66 |
+| `clang-korg-kspp` | 216 | 34 |
 
 FAIL de *decision* `kspp` qui doivent rester, d'après la simulation (chacun est justifié dans le tableau des refus) :
 
@@ -153,4 +200,15 @@ FAIL de *decision* `kspp` qui doivent rester, d'après la simulation (chacun est
 - avec GCC : `CFI_CLANG`, `CFI_PERMISSIVE`, `CFI_AUTO_DEFAULT` (contrôles propres à Clang) ;
 - avec Clang : `CFI_CLANG` (ancien nom), `CFI_AUTO_DEFAULT`, `GCC_PLUGIN_LATENT_ENTROPY` (plugin GCC).
 
-<!-- SORTIE HÔTE : FAIL kspp/defconfig restants réellement observés ; tout écart avec la liste ci-dessus → ligne à ajouter ou à retirer dans configs/kspp.config -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+gcc-korg-kspp : CFI_AUTO_DEFAULT, CFI_CLANG, CFI_PERMISSIVE, GCC_PLUGIN_LATENT_ENTROPY, HW_RANDOM_TPM, KSTACK_ERASE, KSTACK_ERASE_METRICS, KSTACK_ERASE_RUNTIME_DISABLE, RANDOM_KMALLOC_CACHES, RANDSTRUCT_FULL, STATIC_USERMODEHELPER
+clang-korg-kspp : CFI_AUTO_DEFAULT, CFI_CLANG, CFI_PERMISSIVE, GCC_PLUGIN_LATENT_ENTROPY, HW_RANDOM_TPM, RANDOM_KMALLOC_CACHES, RANDSTRUCT_FULL, STATIC_USERMODEHELPER
+gcc-host-kspp : CFI_AUTO_DEFAULT, CFI_CLANG, CFI_PERMISSIVE, HW_RANDOM_TPM, RANDOM_KMALLOC_CACHES, RANDSTRUCT_FULL, STATIC_USERMODEHELPER
+```
+
+Écarts avec la liste simulée, sans modification de `configs/kspp.config` :
+
+- `gcc-korg-kspp` ajoute `GCC_PLUGIN_LATENT_ENTROPY`, `KSTACK_ERASE` et ses sous-options : le GCC kernel.org est livré sans plugins.
+- `clang-korg-kspp` ajoute `CFI_PERMISSIVE` : l'outil le déclare en échec parce qu'il ne trouve pas l'ancien nom `CFI_CLANG`.

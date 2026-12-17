@@ -84,3 +84,10 @@ FAKE
   [ "$mount_l" -lt "$redir_l" ]
   [ "$redir_l" -lt "$mark_l" ]
 }
+
+@test "initramfs/init : messages console réduits avant le marqueur (pas de ligne coupée par printk)" {
+  init="$REPO/initramfs/init"
+  quiet_l="$(grep -n '^echo 1 >/proc/sys/kernel/printk$' "$init" | cut -d: -f1)"
+  mark_l="$(grep -n '^echo "PAIPRO-BOOT-OK' "$init" | cut -d: -f1)"
+  [ "$quiet_l" -lt "$mark_l" ]
+}

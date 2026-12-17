@@ -11,6 +11,9 @@
 # une fois devtmpfs monté, pour que le marqueur atteigne la console.
 [ -c /dev/console ] && exec >/dev/console 2>&1 </dev/console
 
+# La console série est partagée : un message du noyau peut couper la ligne du marqueur en deux.
+# On ne laisse passer que les urgences (panic) ; le journal complet reste lisible avec dmesg.
+echo 1 >/proc/sys/kernel/printk
 echo "PAIPRO-BOOT-OK $(uname -r)"
 
 # /proc est monté plus haut : la ligne de commande est lisible.
