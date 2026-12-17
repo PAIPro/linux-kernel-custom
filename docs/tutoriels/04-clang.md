@@ -25,9 +25,31 @@ make boot-test VARIANT=clang-korg-hardened
 
 Sortie attendue pour chacune : `PAIPRO-BOOT-OK 7.3.9-paipro-clang`.
 
-<!-- SORTIE HÔTE : `make boot-test VARIANT=clang-host-hardened` (avertissements config_unapplied éventuels, ligne PAIPRO-BOOT-OK) -->
+Sortie relevée sur l'hôte (extrait) :
 
-<!-- SORTIE HÔTE : `make boot-test VARIANT=clang-korg-hardened` -->
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_DIV_ZERO demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+PAIPRO-BOOT-OK 7.3.9-paipro-clang
+[paipro] boot OK (accel=kvm)
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] avertissement : CONFIG_S390_GUEST demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_STRICT_MODULE_RWX demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_DIV_ZERO demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_UNREACHABLE demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_INTEGER_WRAP demandée par un fragment mais absente du .config final
+[paipro] avertissement : CONFIG_UBSAN_ALIGNMENT demandée par un fragment mais absente du .config final
+PAIPRO-BOOT-OK 7.3.9-paipro-clang
+[paipro] boot OK (accel=kvm)
+```
 
 ## 2. Vérifier que les options sont actives
 
@@ -37,7 +59,13 @@ grep -E 'CONFIG_(CFI|LTO_CLANG_THIN|KSTACK_ERASE)=y' build/clang-korg-hardened/.
 
 Trois lignes sont attendues. Si une manque, `configure.sh` l'a déjà signalée (option demandée absente de la `.config` finale) : la cause est le plus souvent un Clang trop ancien (`KSTACK_ERASE` exige Clang 21) ou un outil non LLVM.
 
-<!-- SORTIE HÔTE : le grep ci-dessus (3 lignes) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+CONFIG_LTO_CLANG_THIN=y
+CONFIG_CFI=y
+CONFIG_KSTACK_ERASE=y
+```
 
 ## 3. Rapport et comparaison avec GCC
 
@@ -45,12 +73,18 @@ Trois lignes sont attendues. Si une manque, `configure.sh` l'a déjà signalée 
 make report VARIANT=clang-korg-hardened
 ```
 
-<!-- SORTIE HÔTE : résumé de `make report VARIANT=clang-korg-hardened` -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+OK=184 FAIL=66
+```
 
 | Mesure | `gcc-korg-hardened` | `clang-korg-hardened` |
 |---|---|---|
-| Contrôles en FAIL restants | <!-- SORTIE HÔTE : nombre --> | <!-- SORTIE HÔTE : nombre --> |
-| Taille de `bzImage` | <!-- SORTIE HÔTE : `ls -l build/*/arch/x86/boot/bzImage` --> | <!-- SORTIE HÔTE --> |
-| Temps de build | <!-- SORTIE HÔTE : `time make build` --> | <!-- SORTIE HÔTE --> |
+| Contrôles en FAIL restants | 69 | 66 |
+| Taille de `bzImage` | 15 373 824 octets | 15 549 440 octets |
+| Temps de build | non mesuré | 370 s (520 s avec le Clang de l’hôte) |
 
-<!-- SORTIE HÔTE : commentaire sur l'écart : quels FAIL disparaissent avec CFI, lesquels viennent de GCC seulement (plugins) -->
+Comparé à `gcc-host-hardened` (65 FAIL), le seul FAIL propre à Clang est `CONFIG_GCC_PLUGIN_LATENT_ENTROPY`, un plugin GCC. Les deux Clang (hôte et kernel.org) donnent le même rapport.
+
+`CONFIG_CFI=y` est bien actif, mais le rapport affiche encore `CONFIG_CFI_CLANG ... FAIL: is not found` : la version figée de l'outil cherche l'ancien nom de l'option, que le noyau v7.3.9 a renommée `CONFIG_CFI`. C'est un faux négatif. `CONFIG_CFI_AUTO_DEFAULT=y` (FineIBT par défaut) reste en revanche un écart réel avec la recommandation KSPP.
