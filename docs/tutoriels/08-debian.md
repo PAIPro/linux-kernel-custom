@@ -1,9 +1,6 @@
 # Jalon 8 : Debian nocloud
 
-Ce jalon démarre le noyau compilé par vous sur un vrai espace utilisateur : l'image Debian 13 « nocloud » (systemd, apt, `root` sans mot de passe). Jusqu'ici l'espace utilisateur tenait dans un initramfs BusyBox ; ici le noyau monte le disque virtuel de l'image et lance `systemd`. C'est le test grandeur nature du profil `kspp` : tout ce qui casse systemd est une option à relâcher dans `configs/debian.config`, une à la fois, avec sa raison.
-
-!!! note "Sorties à compléter"
-    Les blocs `SORTIE HÔTE` sont à remplacer par les vraies sorties de votre machine ; aucune n'est inventée ici. Aucun téléchargement ni démarrage n'a été fait lors de la rédaction.
+Ce jalon démarre le noyau compilé par vous sur un vrai espace utilisateur : l'image Debian 13 « nocloud » (systemd, apt). Jusqu'ici l'espace utilisateur tenait dans un initramfs BusyBox ; ici le noyau monte le disque virtuel de l'image et lance `systemd`. C'est le test grandeur nature du profil `kspp` : tout ce qui casse systemd est une option à relâcher dans `configs/debian.config`, une à la fois, avec sa raison.
 
 ## 1. Écart avec le plan : l'image n'est pas signée
 
@@ -48,7 +45,22 @@ DEBIAN_RELEASE_DIR=<AAAAMMJJ-N> DEBIAN_SHA512=<somme relevée> make debian-image
 
 Attendu : `debian-13-nocloud-amd64.qcow2 : somme SHA-512 OK`, puis `copie de travail : build/debian.qcow2`. Un second `make debian-image` ne refait rien (la VM écrit dans cette copie) ; `make debian-image REFRESH=--refresh` la recrée depuis l'original vérifié. Le nom du fichier vient du plan (`DEBIAN_IMAGE` le surcharge) : s'il a changé sur le miroir, le téléchargement échoue sans rien créer.
 
-<!-- SORTIE HÔTE : sortie de `make debian-image` (ligne « somme SHA-512 OK ») et `ls -l downloads/ build/debian.qcow2` -->
+Image relevée : répertoire daté `20261209-2687`, somme identique sur `cloud.debian.org`, `cdimage.debian.org` et `mirror.accum.se` (ces miroirs ne sont pas forcément indépendants). Dans un répertoire daté, le nom du fichier porte la date :
+
+```bash
+export DEBIAN_RELEASE_DIR=20261209-2687
+export DEBIAN_IMAGE=debian-13-nocloud-amd64-20261209-2687.qcow2
+export DEBIAN_SHA512=292846acb5d4b22a69f74b7f4e14ceeef2cfaf2208e1b66ee86b517faf5ba2c11e512bcb918604e4eb0e8a24385a804de79c6c44b8f9fe810dc70e45f9d4f3ef
+make debian-image
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] somme SHA-512 épinglée (DEBIAN_SHA512) : SHA512SUMS n'est pas consulté
+[paipro] debian-13-nocloud-amd64-20261209-2687.qcow2 : somme SHA-512 OK
+[paipro] copie de travail : build/debian.qcow2 (l'original downloads/debian-13-nocloud-amd64-20261209-2687.qcow2 n'est pas modifié)
+```
 
 Contrôle d'intégrité demandé par le plan : une image altérée doit être refusée.
 
@@ -62,7 +74,13 @@ DEBIAN_TRUST_TLS=1 make debian-image
 
 Le script voit une somme différente, **retélécharge** l'image (elle n'est réutilisée que si sa somme correspond), puis passe. Pour observer le refus lui-même, c'est le miroir qui doit servir l'image altérée ; c'est ce que simule `tests/debian-image.bats` (voir plus bas).
 
-<!-- SORTIE HÔTE : message de retéléchargement « présente dans downloads/ mais de somme différente » -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] debian-13-nocloud-amd64-20261209-2687.qcow2 présente dans downloads mais de somme différente : retéléchargement
+[paipro] debian-13-nocloud-amd64-20261209-2687.qcow2 : somme SHA-512 OK
+[paipro] copie de travail : build/debian.qcow2 (l'original downloads/debian-13-nocloud-amd64-20261209-2687.qcow2 n'est pas modifié)
+```
 
 ## 3. Confirmer la partition racine
 
@@ -77,7 +95,16 @@ sudo fdisk -l /dev/nbd0 ; sudo blkid /dev/nbd0p*
 sudo qemu-nbd --disconnect /dev/nbd0
 ```
 
-<!-- SORTIE HÔTE : liste des partitions et systèmes de fichiers de l'image. Noter : numéro de la partition ext4 « racine » (attendu : la 1re), son type (attendu : ext4), et les partitions EFI/BIOS boot -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+Périphérique        Début     Fin Secteurs Taille Type
+debian.raw1        262144 6289407  6027264   2,9G Racine Linux (x86-64)
+debian.raw14         2048    8191     6144     3M Amorçage BIOS
+debian.raw15         8192  262143   253952   124M Système EFI
+```
+
+Relevé sans `sudo`, avec `qemu-img convert -O raw` puis `fdisk -l` sur le fichier. La racine est la partition 1 (`/dev/vda1`, ext4).
 
 Si la racine n'est pas la première partition, `DEBIAN_ROOT=/dev/vda<N>` suffit (pas besoin de modifier le script) :
 
@@ -98,7 +125,27 @@ grep -E '^CONFIG_(VIRTIO_BLK|VIRTIO_PCI|EXT4_FS|DEVTMPFS|DEVTMPFS_MOUNT|TMPFS|CG
 
 Attendu, d'après le plan et sans preuve locale à la rédaction : `VIRTIO_BLK` et `VIRTIO_PCI` via `kvm_guest.config`, `EXT4_FS` via `x86_64_defconfig`. `configs/debian.config` reste donc **vide** tant qu'une option manquante n'est pas observée ; ajouter par précaution irait contre le principe du jalon.
 
-<!-- SORTIE HÔTE : sortie du grep ci-dessus (options manquantes = candidates pour debian.config, avec leur symptôme) -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+CONFIG_CGROUPS=y
+CONFIG_FHANDLE=y
+CONFIG_EPOLL=y
+CONFIG_SIGNALFD=y
+CONFIG_TIMERFD=y
+CONFIG_NET=y
+CONFIG_UNIX=y
+CONFIG_DEVTMPFS=y
+CONFIG_DEVTMPFS_MOUNT=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_VIRTIO_PCI=y
+CONFIG_EXT4_FS=y
+CONFIG_INOTIFY_USER=y
+CONFIG_AUTOFS_FS=y
+CONFIG_TMPFS=y
+```
+
+Aucune option manquante.
 
 ## 5. Démarrer
 
@@ -109,9 +156,43 @@ make run-debian VARIANT=gcc-korg-debian
 
 `run-vm.sh --debian` appelle la construction de commande QEMU commune avec `QEMU_DEBIAN=1` : `-drive file=build/debian.qcow2,if=virtio,format=qcow2`, **pas** d'`-initrd`, et `root=/dev/vda1 rw` ajouté à `console=ttyS0 panic=-1`. Il se combine avec `MODE=--gdb` (`make run-debian VARIANT=… MODE=--gdb`).
 
-Attendu : messages de systemd, puis l'invite de connexion ; `root` sans mot de passe ; `uname -r` doit afficher `7.3.9-paipro-gcc`. Quitter : `poweroff` ou `Ctrl-a x`.
+Attendu : messages de systemd, puis l'invite de connexion ; mot de passe `root` à définir au premier démarrage (voir ci-dessous) ; `uname -r` doit afficher `7.3.9-paipro-gcc`. Quitter : `poweroff` ou `Ctrl-a x`.
 
-<!-- SORTIE HÔTE : fin de la console (invite de connexion), `uname -r`, `systemctl --failed`, `cat /proc/cmdline`, `dmesg | grep -i lockdown` -->
+!!! warning "Premier démarrage : définir un mot de passe root"
+    Cette image n'a pas de `root` sans mot de passe : son compte est `!unprovisioned`, et un assistant (`Press any key to proceed`) demande le fuseau horaire puis le mot de passe. Si vous passez la question du mot de passe, le compte reste verrouillé : définissez-en un.
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+root@localhost:~# uname -r
+7.3.9-paipro-gcc
+root@localhost:~# systemctl is-system-running --wait
+running
+root@localhost:~# systemctl --failed --no-legend
+root@localhost:~# cat /proc/cmdline
+console=ttyS0 panic=-1 root=/dev/vda1 rw
+root@localhost:~# findmnt -no SOURCE,FSTYPE /
+/dev/vda1 ext4
+root@localhost:~# cat /sys/kernel/security/lockdown
+cat: /sys/kernel/security/lockdown: No such file or directory
+root@localhost:~# cat /sys/kernel/security/lsm
+cat: /sys/kernel/security/lsm: No such file or directory
+root@localhost:~# dmesg | grep -ciE "Oops|BUG:|Call Trace"
+0
+root@localhost:~# journalctl -p err -b --no-pager | tail -15
+-- No entries --
+```
+
+`/sys/kernel/security/` est vide parce que `CONFIG_SECURITYFS` n'est pas activé. Le `lockdown` est tout de même actif :
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[    0.010885] Kernel is locked down from Kernel configuration; see man kernel_lockdown.7
+[    0.320154] landlock: Up and running.
+[    0.321016] Yama: becoming mindful.
+[    0.355089] LSM: failed LSM lockdown core initcall with errno -19
+```
 
 ## 6. Relâcher une option à la fois
 
@@ -126,7 +207,7 @@ En cas d'échec (panique `VFS: Unable to mount root fs`, service en échec, outi
 
 Chaque relâchement affaiblit le profil `kspp` : il est donc consigné dans `debian.config` (`# raison : <symptôme> -> <option>, vérifié <date>`), mesuré avec `make report VARIANT=gcc-korg-debian`, et relu dans l'écart du jalon 6.
 
-<!-- SORTIE HÔTE : pour chaque option relâchée : symptôme avant, ligne ajoutée à debian.config, résultat après -->
+Aucune option relâchée : `configs/debian.config` reste vide. `make report VARIANT=gcc-korg-debian` donne `OK=213 FAIL=37`, comme `gcc-korg-kspp`.
 
 ## 7. Clang
 
@@ -137,7 +218,27 @@ make run-debian VARIANT=clang-korg-debian
 
 `uname -r` doit afficher `7.3.9-paipro-clang`. Si une option relâchée pour GCC était nécessaire, elle l'est aussi ici (le fragment est commun) ; sinon un échec propre à Clang (kCFI, LTO) est à documenter à part.
 
-<!-- SORTIE HÔTE : `uname -r` et `systemctl --failed` avec clang-korg-debian -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+root@localhost:~# uname -r
+7.3.9-paipro-clang
+root@localhost:~# systemctl is-system-running --wait
+running
+root@localhost:~# systemctl --failed --no-legend
+root@localhost:~# cat /proc/cmdline
+console=ttyS0 panic=-1 root=/dev/vda1 rw
+root@localhost:~# findmnt -no SOURCE,FSTYPE /
+/dev/vda1 ext4
+root@localhost:~# cat /sys/kernel/security/lockdown
+cat: /sys/kernel/security/lockdown: No such file or directory
+root@localhost:~# cat /sys/kernel/security/lsm
+cat: /sys/kernel/security/lsm: No such file or directory
+root@localhost:~# dmesg | grep -ciE "Oops|BUG:|Call Trace"
+0
+root@localhost:~# journalctl -p err -b --no-pager | tail -15
+-- No entries --
+```
 
 ## Les tests sans réseau
 
