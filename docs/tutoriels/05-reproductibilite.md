@@ -36,7 +36,17 @@ Le script compile `build/gcc-host-hardened-repro-a`, puis `build/gcc-host-harden
 [paipro] build reproductible : bzImage et vmlinux identiques (gcc-host-hardened)
 ```
 
-<!-- SORTIE HÔTE : `make verify-repro VARIANT=gcc-host-hardened` (les quatre empreintes et les lignes « identiques ») -->
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] bzImage A : a231024ef6df3bdb8ed0b40695dc02caead37e2bd34f9d4bd0fa171c62c58a42
+[paipro] bzImage B : a231024ef6df3bdb8ed0b40695dc02caead37e2bd34f9d4bd0fa171c62c58a42
+[paipro] bzImage : identiques
+[paipro] vmlinux A : e2b812f0923fe1ddd15073d1ff4d22c7b9ed63f5be09931d3940584404ee93a8
+[paipro] vmlinux B : e2b812f0923fe1ddd15073d1ff4d22c7b9ed63f5be09931d3940584404ee93a8
+[paipro] vmlinux : identiques
+[paipro] build reproductible : bzImage et vmlinux identiques (gcc-host-hardened)
+```
 
 Le code de retour est 0 seulement si **les deux** fichiers sont identiques. Sinon il vaut 1 et le script affiche la commande à lancer, par exemple :
 
@@ -54,9 +64,29 @@ make verify-repro VARIANT=gcc-korg-hardened
 make verify-repro VARIANT=clang-korg-hardened
 ```
 
-<!-- SORTIE HÔTE : `make verify-repro VARIANT=gcc-korg-hardened` -->
+Sortie relevée sur l'hôte (extrait) :
 
-<!-- SORTIE HÔTE : `make verify-repro VARIANT=clang-korg-hardened` -->
+```text
+[paipro] bzImage A : daf2e89be49b5ff8de1091f2e34ba127f690cf1e0d57794aa19c9cfdb9037d53
+[paipro] bzImage B : daf2e89be49b5ff8de1091f2e34ba127f690cf1e0d57794aa19c9cfdb9037d53
+[paipro] bzImage : identiques
+[paipro] vmlinux A : 870eabe3e6d954d587280292b438cde44fbe53c4ff08d61cfb352566b110d2c1
+[paipro] vmlinux B : 870eabe3e6d954d587280292b438cde44fbe53c4ff08d61cfb352566b110d2c1
+[paipro] vmlinux : identiques
+[paipro] build reproductible : bzImage et vmlinux identiques (gcc-korg-hardened)
+```
+
+Sortie relevée sur l'hôte (extrait) :
+
+```text
+[paipro] bzImage A : aad3e137f3f29ae2d1d3588df7ffc9f1b996932af1b5d64510df3f7a42710411
+[paipro] bzImage B : aad3e137f3f29ae2d1d3588df7ffc9f1b996932af1b5d64510df3f7a42710411
+[paipro] bzImage : identiques
+[paipro] vmlinux A : be8b453de5e0400f401cc4e6b096070acd6803ce52d294edf0d69b1e59cd1c7d
+[paipro] vmlinux B : be8b453de5e0400f401cc4e6b096070acd6803ce52d294edf0d69b1e59cd1c7d
+[paipro] vmlinux : identiques
+[paipro] build reproductible : bzImage et vmlinux identiques (clang-korg-hardened)
+```
 
 Si un échec apparaît pour une variante GCC avec plugins, suspectez d'abord la graine `latent_entropy` (jalon 2) ; pour Clang, lancez `diffoscope` sur `vmlinux` : une différence de chemins pointe vers un préfixe oublié.
 
@@ -79,9 +109,9 @@ Le script lit les builds existants (il ne compile rien) et écrit `docs/rapports
     diffoscope --text - build/gcc-korg-hardened/vmlinux build/gcc-host-hardened/vmlinux | head -100
     ```
 
-<!-- SORTIE HÔTE : contenu de docs/rapports/compare-gcc.md -->
+Rapport complet : [compare-gcc.md](../rapports/compare-gcc.md). Mêmes résultats de démarrage ; le GCC kernel.org, sans plugins, donne un `.text` plus petit (31 786 059 octets contre 32 252 985).
 
-<!-- SORTIE HÔTE : contenu de docs/rapports/compare-clang.md -->
+Rapport complet : [compare-clang.md](../rapports/compare-clang.md). Les deux Clang (23.1.8 et 23.1.5) donnent la même configuration et les mêmes tailles de sections, et les deux noyaux démarrent.
 
 ## Pourquoi deux compilateurs ne donnent jamais le même binaire
 
