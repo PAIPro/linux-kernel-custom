@@ -6,8 +6,6 @@ setup() {
   REPO="$(cd "$BATS_TEST_DIRNAME/.." && pwd)"
   BIN="$BATS_TEST_TMPDIR/bin"
   mkdir -p "$BIN"
-  # Outils dont common.sh a besoin pour se charger (vrais binaires).
-  for t in dirname cat; do ln -s "$(command -v "$t")" "$BIN/$t"; done
   # Faux outils : tous ceux que doctor.sh connaît, groupes optionnels compris.
   for t in git make ld bc flex bison perl cpio gzip xz bzip2 tar curl gpg file awk \
     sha256sum timeout diff qemu-system-x86_64 \
@@ -22,6 +20,9 @@ case "$src" in *"${FAKE_MISSING_HEADER:-@@aucun@@}"*) exit 1 ;; esac
 exit 0
 STUB
   chmod +x "$BIN"/*
+  # Outils dont common.sh a besoin pour se charger (vrais binaires). Liés après le chmod :
+  # il suivrait le lien et échouerait sur un binaire système hors root.
+  for t in dirname cat; do ln -s "$(command -v "$t")" "$BIN/$t"; done
   unset QEMU_BIN
 }
 

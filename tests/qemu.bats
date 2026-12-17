@@ -137,11 +137,11 @@ rv() {
 
 # --- run-vm.sh --gdb ------------------------------------------------------------
 
-@test "run-vm : --gdb ajoute -s -S et nokaslr" {
+@test "run-vm : --gdb ajoute -gdb tcp:127.0.0.1:1234 -S et nokaslr" {
   mkfake 'echo "ARGS: $*"'
   run rv --gdb
   [ "$status" -eq 0 ]
-  [[ "$output" == *"ARGS: -accel tcg -cpu max -m 1G -smp 2 -nographic -no-reboot -s -S "* ]]
+  [[ "$output" == *"ARGS: -accel tcg -cpu max -m 1G -smp 2 -nographic -no-reboot -gdb tcp:127.0.0.1:1234 -S "* ]]
   [[ "$output" == *"console=ttyS0 panic=-1 nokaslr"* ]]
 }
 
@@ -149,12 +149,12 @@ rv() {
   mkfake 'echo "ARGS: $*"'
   run rv --gdb --interactive
   [ "$status" -eq 0 ]
-  [[ "$output" == *" -s -S "* ]]
+  [[ "$output" == *" -gdb tcp:127.0.0.1:1234 -S "* ]]
   [[ "$output" == *"nokaslr"* ]]
   [[ "$output" == *"paipro.interactive=1"* ]]
 }
 
-@test "run-vm : sans --gdb, ni -s -S ni nokaslr" {
+@test "run-vm : sans --gdb, ni serveur gdb ni nokaslr" {
   mkfake 'echo "ARGS: $*"'
   run rv
   [[ "$output" != *" -s "* ]]
@@ -210,7 +210,7 @@ mkdebian() { # image de travail factice + faux QEMU qui affiche ses arguments
   mkdebian
   run rv --debian --gdb
   [ "$status" -eq 0 ]
-  [[ "$output" == *" -s -S "* ]]
+  [[ "$output" == *" -gdb tcp:127.0.0.1:1234 -S "* ]]
   [[ "$output" == *"nokaslr"* ]]
   [[ "$output" == *"-drive file="* ]]
   [[ "$output" != *"-initrd"* ]]

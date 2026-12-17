@@ -4,7 +4,7 @@
 ## @desc Usage : `run-vm.sh <variante> [--interactive]`. Sans option, la VM démarre, affiche
 ## `PAIPRO-BOOT-OK <version>` puis s'éteint. Avec `--interactive`, la ligne de commande reçoit
 ## `paipro.interactive=1` et `/init` ouvre un shell sur la console série (quitter : `poweroff -f`,
-## ou `Ctrl-a x` pour tuer QEMU). Avec `--gdb`, QEMU reçoit `-s -S` (serveur gdb sur le port 1234, CPU figé tant que gdb n'a pas dit
+## ou `Ctrl-a x` pour tuer QEMU). Avec `--gdb`, QEMU reçoit `-gdb tcp:127.0.0.1:1234 -S` (serveur gdb sur `127.0.0.1:1234`, CPU figé tant que gdb n'a pas dit
 ## `continue`) et le noyau `nokaslr` ; on se connecte alors avec `make gdb`. Avec `--debian`, la VM démarre l'image de travail `build/debian.qcow2`
 ## (`make debian-image`) à la place de l'initramfs : disque virtio, pas d'`-initrd`, `root=$DEBIAN_ROOT rw`
 ## (défaut `/dev/vda1`, à confirmer sur l'image : voir le tutoriel 08) ; `--debian` se combine avec `--gdb`,

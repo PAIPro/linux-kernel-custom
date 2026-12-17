@@ -285,7 +285,7 @@ qemu_accel() {
 ## @function-description Point unique de construction de la commande, partagé par `run-vm.sh` et `boot-test.sh` :
 ## `qemu-system-x86_64 -accel <accel> -m 1G -smp 2 -nographic -no-reboot -kernel <bzImage> -initrd <initramfs>
 ## -append "console=ttyS0 panic=-1 <extra>"`. Sous `kvm`, `-cpu host` ; sous `tcg`, `-cpu max`.
-## Si `QEMU_GDB=1`, QEMU reçoit en plus `-s -S` (serveur gdb sur `tcp::1234`, CPU arrêté au démarrage) et
+## Si `QEMU_GDB=1`, QEMU reçoit en plus `-gdb tcp:127.0.0.1:1234 -S` (serveur gdb sur `127.0.0.1:1234`, CPU arrêté au démarrage) et
 ## la ligne de commande du noyau `nokaslr` (sans lui, KASLR décale `start_kernel` et les points d'arrêt
 ## matériels posés sur les adresses de `vmlinux` manquent leur cible).
 ## Si `QEMU_DEBIAN=1`, l'initramfs est remplacé par l'image de travail Debian : pas de `-initrd`,
@@ -321,7 +321,8 @@ qemu_build_cmd() {
   fi
   [[ "$accel" != kvm ]] || cpu=host
   if [[ "${QEMU_GDB:-0}" == 1 ]]; then
-    gdb_args=(-s -S)
+    # Pas de « -s » : il ouvrirait le serveur gdb, sans authentification, sur toutes les interfaces.
+    gdb_args=(-gdb tcp:127.0.0.1:1234 -S)
     set -- nokaslr "$@"
   fi
   command -v "${QEMU_BIN:-qemu-system-x86_64}" >/dev/null 2>&1 \

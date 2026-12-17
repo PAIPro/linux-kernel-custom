@@ -16,7 +16,7 @@
 ## `hbreak` (point d'arrêt matériel) car le noyau n'est pas encore en mémoire quand gdb se connecte à QEMU
 ## figé par `-S` : un point d'arrêt logiciel écrirait dans une RAM pas encore chargée.
 ## @env GDB_BIN Binaire gdb (défaut : `gdb`) ; surchargeable pour les tests. Absent : arrêt avec le paquet à installer.
-## @env GDB_PORT Port du serveur gdb de QEMU (défaut : `1234`, celui de `-s`).
+## @env GDB_PORT Port du serveur gdb de QEMU (défaut : `1234`, celui fixé par `qemu_build_cmd`).
 ## @env KSRC Clone de stable.git, source des fichiers C affichés par gdb.
 ## @env BUILD_DIR Répertoire de build (défaut : `build/<variante>`).
 ## @license GPL-2.0-only

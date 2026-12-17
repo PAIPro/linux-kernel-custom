@@ -56,7 +56,7 @@ BusyBox est lié statiquement : il a besoin de `libc.a`, fourni par le paquet `g
 | `report` | `sudo pacman -S --needed python` | `make report` (kernel-hardening-checker) |
 | `repro` | `sudo pacman -S --needed diffoscope` | jalon 5, pour analyser un écart signalé par `make verify-repro` |
 | `btf` | `sudo pacman -S --needed pahole` | seulement si vous activez `CONFIG_DEBUG_INFO_BTF` (aucun fragment du projet ne le fait) |
-| `dev` | `sudo pacman -S --needed bash-bats shellcheck python` | `make test` ; MkDocs s'installe avec pip, voir ci-dessous |
+| `dev` | `sudo pacman -S --needed bats shellcheck python` | `make test` ; MkDocs s'installe avec pip, voir ci-dessous |
 
 Les variantes `*-korg-*` (jalon 3) n'ont pas besoin du groupe `clang` : elles utilisent les toolchains kernel.org téléchargées par `make toolchains`.
 

@@ -67,7 +67,7 @@ debug|gdb|gdb
 report|python3|python
 repro|diffoscope|diffoscope
 btf|pahole|pahole
-dev|bats|bash-bats
+dev|bats|bats
 dev|shellcheck|shellcheck
 dev|mkdocs|pip install -r docs/requirements.txt
 "

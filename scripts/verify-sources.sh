@@ -86,6 +86,13 @@ if ! status_out="$(git -C "$KSRC" -c gpg.format=openpgp -c gpg.program=gpg verif
   die "$TAG : signature invalide, clé du signataire expirée ou révoquée, ou absente du trousseau, aucun build"
 fi
 
+# Selon la version de git, verify-tag réussit malgré une clé ou une signature expirée ou révoquée
+# (constaté avec git 2.56.1) : on lit nous-mêmes les lignes d'état de GnuPG.
+if grep -qE '^\[GNUPG:\] (EXPKEYSIG|REVKEYSIG|EXPSIG) ' <<<"$status_out"; then
+  printf '%s\n' "$status_out" >&2
+  die "$TAG : signature invalide, clé du signataire expirée ou révoquée, ou absente du trousseau, aucun build"
+fi
+
 # VALIDSIG <empreinte-signataire> <date> <ts> <exp> <ver> <rés> <pk-algo> <hash-algo> <classe> <empreinte-clé-primaire>
 # On compare la clé primaire (dernier champ) : la liste contient des clés primaires.
 primary="$(awk '$1 == "[GNUPG:]" && $2 == "VALIDSIG" {print toupper($NF); exit}' <<<"$status_out")"

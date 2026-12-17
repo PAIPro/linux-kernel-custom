@@ -168,6 +168,14 @@ msg_dirty() {
   [ -z "$(git -C "$KSRC" status --porcelain)" ]
 }
 
+@test "build.sh : le profil debug construit aussi scripts_gdb (commandes lx-*)" {
+  signed_ksrc
+  git -C "$KSRC" checkout -q --detach "$TAG"
+  KMAKE_STUB=1 run "$REPO/scripts/build.sh" gcc-host-debug
+  [ "$status" -eq 0 ]
+  [[ "$output" == *" bzImage scripts_gdb"* ]]
+}
+
 # --- configure.sh -------------------------------------------------------------
 
 @test "configure.sh : HEAD hors du tag => refus exact, aucun .config" {
